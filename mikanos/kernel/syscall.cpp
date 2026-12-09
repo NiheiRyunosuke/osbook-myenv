@@ -388,7 +388,7 @@ SYSCALL(DemandPages) {
 
 using SyscallFuncType = syscall::Result (uint64_t, uint64_t, uint64_t,
                                          uint64_t, uint64_t, uint64_t);
-extern "C" std::array<SyscallFuncType*, 0xe> syscall_table{
+extern "C" std::array<SyscallFuncType*, 0xf> syscall_table{
   /* 0x00 */ syscall::LogString,
   /* 0x01 */ syscall::PutString,
   /* 0x02 */ syscall::Exit,
@@ -403,6 +403,7 @@ extern "C" std::array<SyscallFuncType*, 0xe> syscall_table{
   /* 0x0b */ syscall::CreateTimer,
   /* 0x0c */ syscall::OpenFile,
   /* 0x0d */ syscall::ReadFile,
+  /* 0x0e */ syscall::DemandPages,
 };
 
 void InitializeSyscall() {
