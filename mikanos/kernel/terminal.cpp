@@ -105,6 +105,7 @@ WithError<uint64_t> CopyLoadSegments(Elf64_Ehdr* ehdr) {
   }
   return { last_addr, MAKE_ERROR(Error::kSuccess) };
 }
+
 WithError<uint64_t> LoadELF(Elf64_Ehdr* ehdr) {
   if (ehdr->e_type != ET_EXEC) {
     return { 0, MAKE_ERROR(Error::kInvalidFormat) };
@@ -112,14 +113,10 @@ WithError<uint64_t> LoadELF(Elf64_Ehdr* ehdr) {
 
   const auto addr_first = GetFirstLoadAddress(ehdr);
   if (addr_first < 0xffff'8000'0000'0000) {
-    return MAKE_ERROR(Error::kInvalidFormat);
+    return { 0, MAKE_ERROR(Error::kInvalidFormat) };
   }
 
-  if (auto err = CopyLoadSegments(ehdr)) {
-    return err;
-  }
-
-  return MAKE_ERROR(Error::kSuccess);
+  return CopyLoadSegments(ehdr);
 }
 
 WithError<PageMapEntry*> SetupPML4(Task& current_task) {
@@ -142,8 +139,7 @@ Error FreePML4(Task& current_task) {
   current_task.Context().cr3 = 0;
   ResetCR3();
 
-  const FrameID frame{cr3 / kBytesPerFrame};
-  return memory_manager->Free(frame, 1);
+  return FreePageMap(reinterpret_cast<PageMapEntry*>(cr3));
 }
 
 void ListAllEntries(Terminal* term, uint32_t dir_cluster) {
@@ -286,6 +282,7 @@ void Terminal::ExecuteLine() {
     *first_arg = 0;
     ++first_arg;
   }
+
   if (strcmp(command, "echo") == 0) {
     if (first_arg) {
       Print(first_arg);
@@ -303,12 +300,12 @@ void Terminal::ExecuteLine() {
       const auto& dev = pci::devices[i];
       auto vendor_id = pci::ReadVendorId(dev.bus, dev.device, dev.function);
       sprintf(s, "%02x:%02x.%d vend=%04x head=%02x class=%02x.%02x.%02x\n",
-            dev.bus, dev.device, dev.function, vendor_id, dev.header_type,
-            dev.class_code.base, dev.class_code.sub, dev.class_code.interface);
+          dev.bus, dev.device, dev.function, vendor_id, dev.header_type,
+          dev.class_code.base, dev.class_code.sub, dev.class_code.interface);
       Print(s);
     }
   } else if (strcmp(command, "ls") == 0) {
-    if (first_arg[0] == '\0') {
+    if (!first_arg || first_arg[0] == '\0') {
       ListAllEntries(this, fat::boot_volume_image->root_cluster);
     } else {
       auto [ dir, post_slash ] = fat::FindFile(first_arg);
