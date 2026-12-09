@@ -24,6 +24,11 @@ using TaskFunc = void (uint64_t, int64_t);
 
 class TaskManager;  
 
+struct FileMapping {
+  int fd;
+  uint64_t vaddr_begin, vaddr_end;
+};
+
 class Task {
   public:
     static const int kDefaultLevel = 1;
