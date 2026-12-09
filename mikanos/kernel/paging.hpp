@@ -9,6 +9,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "error.hpp"
+
 /** @brief 静的に確保するページディレクトリの個数
  *
  * この定数は SetupIdentityPageMap で使用される．
