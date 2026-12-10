@@ -62,6 +62,8 @@ class Task {
     bool running_{false};
     std::vector<std::unique_ptr<::FileDescriptor>> files_{};
     uint64_t dpaging_begin_{0}, dpaging_end_{0};
+    uint64_t file_map_end_{0};
+    std::vector<FileMapping> file_maps_{};
 
     Task& SetLevel(int level) { level_ = level; return *this; }
     Task& SetRunning(bool running) { running_ = running; return *this; }
