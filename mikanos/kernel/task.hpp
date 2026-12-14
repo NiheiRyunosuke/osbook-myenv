@@ -48,6 +48,9 @@ class Task {
     void SetDPagingBegin(uint64_t v);
     uint64_t DPagingEnd() const;
     void SetDPagingEnd(uint64_t v);
+    uint64_t FileMapEnd() const;
+    void SetFileMapEnd(uint64_t v);
+    std::vector<FileMapping>& FileMaps();
 
     int Level() const { return level_; }
     bool Running() const { return running_; }
