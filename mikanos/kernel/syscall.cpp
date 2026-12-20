@@ -382,6 +382,26 @@ SYSCALL(DemandPages) {
   return { dp_end, 0 };
 }
 
+SYSCALL(MapFile) {
+  const int fd = arg1;
+  size_t* file_size = reinterpret_cast<size_t*>(arg2);
+  // const int flags = arg3;
+  __asm__("cli");
+  auto& task = task_manager->CurrentTask();
+  __asm__("sti");
+
+  if (fd < 0 || task.Files().size() <= fd || !task.Files()[fd]) {
+    return { 0, EBADF };
+  }
+
+  *file_size = task.Files()[fd]->Size();
+  const uint64_t vaddr_end = task.FileMapEnd();
+  const uint64_t vaddr_begin = (vaddr_end - *file_size) & 0xffff'ffff'ffff'f000;
+  task.SetFileMapEnd(vaddr_begin);
+  task.FileMaps().push_back(FileMapping{fd, vaddr_begin, vaddr_end});
+  return { vaddr_begin, 0 };
+}
+
 #undef SYSCALL
 
 } // namespace syscall
