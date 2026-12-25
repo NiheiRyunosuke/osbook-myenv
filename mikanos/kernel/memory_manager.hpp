@@ -41,6 +41,11 @@ class FrameID {
 
 static const FrameID kNullFrame{std::numeric_limits<size_t>::max()};
 
+struct MemoryStat {
+  size_t allocated_frames;
+  size_t total_frames;
+};
+
 /** @brief ビットマップ配列を用いてフレーム単位でメモリ管理するクラス．
  *
  * 1 ビットを 1 フレームに対応させて，ビットマップにより空きフレームを管理する．
